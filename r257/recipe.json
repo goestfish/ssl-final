@@ -1,0 +1,293 @@
+{
+  "seed": 42,
+  "total_steps": 125000,
+  "batch_size": 256,
+  "train_images": 7500,
+  "views": 8,
+  "global_views": 2,
+  "view_sizes": [
+    96,
+    96,
+    48,
+    48,
+    48,
+    48,
+    48,
+    48
+  ],
+  "view_scales": [
+    [
+      0.3,
+      1.0
+    ],
+    [
+      0.3,
+      1.0
+    ],
+    [
+      0.08,
+      0.3
+    ],
+    [
+      0.08,
+      0.3
+    ],
+    [
+      0.08,
+      0.3
+    ],
+    [
+      0.08,
+      0.3
+    ],
+    [
+      0.08,
+      0.3
+    ],
+    [
+      0.08,
+      0.3
+    ]
+  ],
+  "source_size": 96,
+  "width": 52,
+  "layers": [
+    2,
+    2,
+    3,
+    3
+  ],
+  "stem_stride": 1,
+  "final_stride": 2,
+  "projector_dim": 128,
+  "projector_hidden": 2048,
+  "projector": [
+    688,
+    2048,
+    2048,
+    128
+  ],
+  "expected_parameters": {
+    "backbone": 8609424,
+    "projector": 5865600,
+    "patch_projector": 278656,
+    "total": 14753732,
+    "mask_token": 52
+  },
+  "warmup_steps": 2000,
+  "lr": 0.02,
+  "min_lr": 0.0002,
+  "weight_decay": 0.0,
+  "save_every": 2500,
+  "eval_every": 2500,
+  "augmentation": {
+    "horizontal_flip": 0.5,
+    "color_jitter": [
+      0.8,
+      0.8,
+      0.8,
+      0.2
+    ],
+    "color_jitter_probability": 0.8,
+    "grayscale": 0.2,
+    "gaussian_blur_probability": 0.5,
+    "gaussian_blur_kernel": 7,
+    "gaussian_blur_sigma": [
+      0.1,
+      2.0
+    ],
+    "local_blur_sigma": [
+      0.1,
+      1.0
+    ],
+    "solarize_probability": 0.2,
+    "solarize_threshold": 128,
+    "photometric_enabled": true,
+    "p_d4": 0.5,
+    "d4_seed": 237080042,
+    "sub_photo_seed": 244110042,
+    "sub_photo_probability": 0.5,
+    "sub_photo_temperature": 0.35,
+    "local_sub_photo_probability": 0.3,
+    "mask_probability": 0.75,
+    "mask_seed": 245130042
+  },
+  "architecture": {
+    "expansion": 2,
+    "group_size": 104,
+    "stage_layouts": [
+      [
+        "conv",
+        "conv"
+      ],
+      [
+        "conv",
+        "conv"
+      ],
+      [
+        "conv",
+        "attn",
+        "conv",
+        "attn",
+        "conv"
+      ],
+      [
+        "conv",
+        "attn",
+        "conv",
+        "attn",
+        "conv"
+      ]
+    ],
+    "spatial_attention": {
+      "hidden_width": [
+        104,
+        208
+      ],
+      "heads": [
+        2,
+        4
+      ],
+      "head_dimension": 52,
+      "qkv": "uncentered dense MP 1x1",
+      "projection": "centered dense MP 1x1",
+      "attention": "Unit RMS Q/K/V, extra K/V, learned sharpness, 1/52 scale",
+      "rope": {
+        "base": 10000,
+        "y_dims": 26,
+        "x_dims": 26,
+        "pass_through_dims": 0,
+        "coordinates": "zero-based feature-cell indices",
+        "rotated": "physical Q and K after RMS normalization, before the extra key token"
+      }
+    },
+    "spatial_attention_stages": [
+      3,
+      4
+    ],
+    "execution_group_width": 104,
+    "stage_channels": [
+      52,
+      104,
+      208,
+      416
+    ]
+  },
+  "attention_pool": {
+    "version": "fullscore",
+    "heads": 8,
+    "banks": 2,
+    "query_seed": 22442,
+    "key_seed": 22445,
+    "value_seed": 22443,
+    "bias_token_seed": 22444,
+    "bank_sharpness": [
+      0.0,
+      0.5
+    ],
+    "output_dim": 688,
+    "head_dim": 52
+  },
+  "mp": {
+    "epsilon": 0.0001
+  },
+  "sacreg": {
+    "epsilon": 0.0001,
+    "queue_steps": 1,
+    "d_slice": 128,
+    "z_d_slice": 128,
+    "slice_seed": 7106042,
+    "tap_widths": {
+      "z": 128,
+      "h": 688,
+      "stage3": 208
+    },
+    "weights": {
+      "invariance": 0.95,
+      "z": 1.71391006097561,
+      "h": 0.05,
+      "stage3": 0.03,
+      "stage4": 0.0
+    }
+  },
+  "dense": {
+    "weight": 0.35,
+    "sample_seed": 2377106042,
+    "samples_per_view": {
+      "g0": 4,
+      "g1": 4,
+      "local": 1
+    },
+    "group_weights": {
+      "g0": 0.25,
+      "g1": 0.25,
+      "loc": 0.5
+    },
+    "agreement_weights": {
+      "visible": 0.4,
+      "masked": 0.2,
+      "local": 0.4
+    }
+  },
+  "ema": {
+    "start": 0.996,
+    "end": 0.9995
+  },
+  "optimizer": {
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08
+  },
+  "speed": {
+    "triton_prelu": true,
+    "bf16_sdpa": false,
+    "sdpa_pad": 0,
+    "fused_polyphase": true,
+    "fused_adamw": true,
+    "weight_cache": true,
+    "cudnn_benchmark": true,
+    "static_graph": true,
+    "bucket_cap_mb": 12
+  },
+  "drop_path": {
+    "start": 0.04,
+    "end": 0.18,
+    "schedule": "linear_by_sublayer",
+    "sublayers": 14
+  },
+  "intervention": {
+    "grid": 12,
+    "shapes": [
+      [
+        5,
+        5
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        6,
+        5
+      ]
+    ],
+    "proposals": 16
+  },
+  "two_scale": {
+    "tau": 0.25,
+    "weights": {
+      "z": 0.15,
+      "patch_z": 0.15
+    }
+  },
+  "safeguards": {
+    "gate_step": 20000,
+    "gate_dc_max": 18.0,
+    "gate_mask_to_visible_max": 1.5,
+    "canary_every": 2500,
+    "dc_abort": 25.0,
+    "gate_enforced": true
+  }
+}
