@@ -21,8 +21,19 @@ uv run torchrun --standalone --nproc-per-node=4 -m r257.train --recipe drcr   # 
 uv run python -m r257.train --recipe drcr --stop-after 100
 
 # 3. Export the 12-view 1,024D EMA encoder to ONNX (< 20 MiB) and validate
+# The example uses DR-CR. Use runs/r257/latest.pt for r257 or runs/drcr-s3-05/latest.pt for drcr-s3-05.
 uv run python -m r257.export --checkpoint runs/drcr/latest.pt --output model.onnx
 uv run python test_submission.py model.onnx
+```
+
+## Optional CPU smoke test
+
+```bash
+smoke_dir=$(mktemp -d)
+OMP_NUM_THREADS=2 uv run python -m r257.train --recipe drcr --device cpu \
+  --data data/sample.parquet --batch-size 2 --stop-after 1 --out "$smoke_dir/run"
+uv run python -m r257.export --checkpoint "$smoke_dir/run/latest.pt" --output "$smoke_dir/model.onnx"
+uv run python test_submission.py "$smoke_dir/model.onnx"
 ```
 
 ## Recipes
